@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Daily Learning Graph</title>
+    <meta name="description" content="An interactive knowledge graph of daily learning lessons, the concepts they cover and their topics." />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Apply the theme before first paint: the saved choice, otherwise the OS setting.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("dlg-theme"); } catch (e) { /* storage unavailable */ }
+        var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", dark);
+      })();
+    </script>
+    <script src="graph/graph-data.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 20px">
+        This viewer needs JavaScript. The notes themselves are plain Markdown in <code>lessons/</code>,
+        <code>concepts/</code> and <code>topics/</code>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

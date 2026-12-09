@@ -37,9 +37,9 @@ related: []               # filenames of related lessons without .md, optional
 
 2-3 sentences.
 
-## From your work
+## Example
 
-One concrete, illustrative example of the idea (generalized, see Publishing).
+One concrete, general example. Clearly label hypothetical scenarios and avoid personal records or identifying details.
 
 ## 10-minute exercise
 
@@ -75,4 +75,4 @@ The four rotating topics each have a hub note in `topics/`:
 
 ## Publishing
 
-Public notes teach the general idea with an illustrative example. Leave out personal numbers, income, prices, project, client or company names, and references to private files. Never include secrets, credentials, contact information (email addresses, phone numbers), or evaluation-system content.
+Write lessons for a general audience. Replace personal plans, private project names, financial details, performance records, and named trackers with general examples. Label hypothetical scenarios clearly; do not present invented results as facts. Never include secrets, credentials, email addresses, phone numbers, or anything from evaluation systems.

@@ -18,14 +18,14 @@ related: []
 
 A cold email has to create the need before it can win the work. A reply to a posted job, a past client or someone who opened your preview twice only has to win it. Spend your sales hours where the buyer has already shown interest.
 
-## From your work
+## Example
 
-A large batch of cold emails to local businesses for an AI service got no positive replies, while posted jobs only need a small win rate at a fixed sprint price to pay off.
+Imagine a freelancer choosing between sending cold emails to local businesses and responding to posted projects. A posted project gives them a concrete need to address in their proposal. Tracking replies and wins from each source helps them decide where to spend their time, instead of relying on an assumed conversion rate.
 
 ## 10-minute exercise
 
-Open your pipeline tracker. Count the rows where the buyer reached out or posted the work, then the rows you started cold. Pick the warmest row and write its next step in one line.
+Review a lead tracker. Separate leads where the buyer reached out or posted the work from leads started through cold outreach. Pick one lead with a clear sign of interest and write its next step in one line.
 
 ## Question
 
-Should the tracker get a "warm or cold" column, so every bot can see which leads came to you first?
+What would a "lead source" column reveal about which outreach efforts turn into conversations?
