@@ -14,6 +14,7 @@ daily-learning-graph/
 │   └── graph-data.js     Same data as a JS variable, so the viewer works from file://
 ├── scripts/
 │   └── build_graph.py    Regenerates the graph and hub backlinks (Python stdlib only)
+├── tests/                Tests for the build script (Python stdlib only)
 ├── docs/
 │   └── authoring.md      How a new lesson is added
 ├── viewer/               Viewer source: React, Tailwind and shadcn/ui
@@ -58,6 +59,12 @@ python3 scripts/build_graph.py --check
 ```
 
 The build script uses only the Python standard library. It validates that every lesson has a known topic, that referenced concepts exist, and that every wikilink resolves. Full details are in [docs/authoring.md](docs/authoring.md).
+
+After changing the script itself, run its tests:
+
+```bash
+python3 -m unittest discover tests
+```
 
 ## Change the viewer
 
