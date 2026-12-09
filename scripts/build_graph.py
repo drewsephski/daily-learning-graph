@@ -17,21 +17,76 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Iterable, NamedTuple, Optional, TypedDict, Union
 
 ROOT = Path(__file__).resolve().parent.parent
-LESSONS = ROOT / "lessons"
-CONCEPTS = ROOT / "concepts"
-TOPICS = ROOT / "topics"
-GRAPH_JSON = ROOT / "graph" / "graph.json"
-GRAPH_JS = ROOT / "graph" / "graph-data.js"
 
 BACKLINK_START = "<!-- backlinks:start -->"
 BACKLINK_END = "<!-- backlinks:end -->"
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 DATE_PREFIX = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
+NODE_TYPES = ("lesson", "concept", "topic")
+
+Frontmatter = dict[str, Union[str, list[str]]]
 
 
-def parse_frontmatter(text: str) -> tuple[dict, str]:
+class Node(TypedDict):
+    id: str
+    type: str
+    label: str
+    date: Optional[str]
+    path: str
+    content: str
+
+
+class Edge(TypedDict):
+    source: str
+    target: str
+    relation: str
+
+
+class Graph(TypedDict):
+    nodes: list[Node]
+    edges: list[Edge]
+    stats: dict[str, int]
+
+
+class Note(NamedTuple):
+    """One Markdown file. `body` has no frontmatter and no generated backlink block."""
+    kind: str  # a member of NODE_TYPES
+    path: Path
+    text: str
+    frontmatter: Frontmatter
+    body: str
+
+    @property
+    def id(self) -> str:
+        return f"{self.kind}:{self.path.stem}"
+
+    @property
+    def target(self) -> str:
+        """The full wikilink target, e.g. "topics/selling"."""
+        return f"{self.path.parent.name}/{self.path.stem}"
+
+    @property
+    def rel_path(self) -> str:
+        return f"{self.path.parent.name}/{self.path.name}"
+
+
+class Problem(NamedTuple):
+    message: str
+    is_error: bool = True  # errors block writing; warnings are only printed
+
+
+class BuildResult(NamedTuple):
+    graph: Graph
+    hub_updates: dict[Path, str]  # hub notes whose backlink block changed -> new text
+    problems: list[Problem]
+
+
+# ---------- Parsing ----------
+
+def parse_frontmatter(text: str) -> tuple[Frontmatter, str]:
     """Parse a small YAML subset: `key: value` and `key:` followed by `- item` lines."""
     if not text.startswith("---"):
         return {}, text
@@ -40,37 +95,49 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
         return {}, text
     block = text[3:end].strip("\n")
     body = text[end + 4:].lstrip("\n")
-    data: dict = {}
-    current_list = None
+    data: Frontmatter = {}
+    current_list: list[str] | None = None
     for raw in block.splitlines():
-        line = raw.rstrip()
-        if not line.strip() or line.strip().startswith("#"):
+        line = raw.strip()
+        if not line or line.startswith("#"):
             continue
-        if line.lstrip().startswith("- ") and current_list is not None:
-            data[current_list].append(_scalar(line.lstrip()[2:]))
+        if line.startswith("- ") and current_list is not None:
+            current_list.append(_scalar(line[2:]))
             continue
-        if ":" in line:
-            key, _, value = line.partition(":")
-            key = key.strip()
-            value = value.strip()
-            if value == "":
-                data[key] = []
-                current_list = key
-            elif value.startswith("[") and value.endswith("]"):
-                inner = value[1:-1].strip()
-                data[key] = [_scalar(v) for v in inner.split(",") if v.strip()] if inner else []
-                current_list = None
-            else:
-                data[key] = _scalar(value)
-                current_list = None
+        if ":" not in line:
+            continue
+        key, _, value = line.partition(":")
+        key, value = key.strip(), _strip_comment(value)
+        current_list = None
+        if not value:
+            data[key] = current_list = []
+        elif value.startswith("[") and value.endswith("]"):
+            data[key] = [_scalar(v) for v in value[1:-1].split(",") if v.strip()]
+        else:
+            data[key] = _scalar(value)
     return data, body
 
 
-def _scalar(value: str) -> str:
+def _strip_comment(value: str) -> str:
+    """Drop a trailing ` # comment`, as YAML does, unless the value is quoted."""
     value = value.strip()
+    if value[:1] in ("'", '"'):
+        return value
+    return re.sub(r"(^|\s+)#.*$", "", value)
+
+
+def _scalar(value: str) -> str:
+    value = _strip_comment(value)
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         value = value[1:-1]
     return value
+
+
+def as_list(value: str | list[str] | None) -> list[str]:
+    """Accept `concepts: one` as well as a list, so a string is never read letter by letter."""
+    if not value:
+        return []
+    return [value] if isinstance(value, str) else value
 
 
 def slugify(value: str) -> str:
@@ -79,27 +146,106 @@ def slugify(value: str) -> str:
 
 def strip_backlinks(body: str) -> str:
     if BACKLINK_START in body and BACKLINK_END in body:
-        pre = body.split(BACKLINK_START)[0]
-        post = body.split(BACKLINK_END, 1)[1]
-        body = pre + post
+        body = body.split(BACKLINK_START)[0] + body.split(BACKLINK_END, 1)[1]
     return body.strip()
 
 
-def read_notes(folder: Path) -> list[tuple[Path, dict, str]]:
+def wikilink_targets(body: str) -> list[str]:
+    return [re.sub(r"\.md$", "", m.group(1).strip()) for m in WIKILINK.finditer(body)]
+
+
+def read_notes(root: Path, kind: str) -> list[Note]:
     notes = []
-    for path in sorted(folder.glob("*.md")):
-        fm, body = parse_frontmatter(path.read_text(encoding="utf-8"))
-        notes.append((path, fm, strip_backlinks(body)))
+    for path in sorted((root / f"{kind}s").glob("*.md")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError(f"{path.relative_to(root)}: not valid UTF-8 ({exc.reason} at byte {exc.start})") from exc
+        frontmatter, body = parse_frontmatter(text)
+        notes.append(Note(kind, path, text, frontmatter, strip_backlinks(body)))
     return notes
 
 
-def render_backlinks(hid: str, nodes: dict, edge_list: list[dict]) -> str:
-    linked = set()
-    for e in edge_list:
-        if e["source"] == hid:
-            linked.add(e["target"])
-        elif e["target"] == hid:
-            linked.add(e["source"])
+# ---------- Graph ----------
+
+def make_node(note: Note, problems: list[Problem]) -> Node:
+    date = None
+    if note.kind == "lesson":
+        match = DATE_PREFIX.match(note.path.stem)
+        filename_date = match.group(1) if match else ""
+        frontmatter_date = str(note.frontmatter.get("date") or "")
+        date = frontmatter_date or filename_date or None
+        if filename_date and frontmatter_date and frontmatter_date != filename_date:
+            problems.append(Problem(
+                f"{note.rel_path}: frontmatter date {frontmatter_date} != filename date {filename_date}",
+                is_error=False))
+    return {"id": note.id, "type": note.kind, "label": str(note.frontmatter.get("title") or note.path.stem),
+            "date": date, "path": note.rel_path, "content": note.body}
+
+
+def index_targets(topics: list[Note], concepts: list[Note], lessons: list[Note],
+                  problems: list[Problem]) -> dict[str, str]:
+    """Map wikilink targets ("topics/selling" and bare "selling") to node ids.
+
+    For a bare name used twice, topics win over concepts, and concepts over lessons.
+    """
+    by_target: dict[str, str] = {}
+    for note in topics + concepts + lessons:
+        by_target[note.target] = note.id
+        if note.kind == "concept" and note.path.stem in by_target:
+            problems.append(Problem(f"ambiguous bare wikilink name: {note.path.stem}", is_error=False))
+        by_target.setdefault(note.path.stem, note.id)
+    return by_target
+
+
+def frontmatter_edges(lesson: Note, by_target: dict[str, str],
+                      problems: list[Problem]) -> Iterable[tuple[str, str, str]]:
+    def find(folder: str, name: str, what: str) -> str | None:
+        target = f"{folder}/{slugify(name)}"
+        if target not in by_target:
+            problems.append(Problem(f"{lesson.rel_path}: unknown {what} '{name}' (no file {target}.md)"))
+        return by_target.get(target)
+
+    topics = as_list(lesson.frontmatter.get("topic"))
+    if not topics:
+        problems.append(Problem(f"{lesson.rel_path}: missing 'topic' in frontmatter"))
+    for name in topics:
+        if topic_id := find("topics", name, "topic"):
+            yield lesson.id, topic_id, "has_topic"
+    for name in as_list(lesson.frontmatter.get("concepts")):
+        if concept_id := find("concepts", name, "concept"):
+            yield lesson.id, concept_id, "covers"
+    for name in as_list(lesson.frontmatter.get("related")):
+        related_id = find("lessons", name, "related lesson")
+        if related_id and related_id != lesson.id:
+            first, second = sorted((lesson.id, related_id))
+            yield first, second, "related"
+
+
+def collect_edges(lessons: list[Note], hubs: list[Note], by_target: dict[str, str],
+                  problems: list[Problem]) -> list[Edge]:
+    edges: set[tuple[str, str, str]] = set()
+    for lesson in lessons:
+        edges.update(frontmatter_edges(lesson, by_target, problems))
+
+    # A wikilink adds an edge only when the two notes aren't connected yet.
+    connected = {frozenset((source, target)) for source, target, _ in edges}
+    for note in lessons + hubs:
+        for target in wikilink_targets(note.body):
+            linked_id = by_target.get(target) or by_target.get(target.split("/")[-1])
+            if not linked_id:
+                problems.append(Problem(f"{note.rel_path}: broken wikilink [[{target}]]"))
+                continue
+            pair = frozenset((note.id, linked_id))
+            if linked_id != note.id and pair not in connected:
+                connected.add(pair)
+                edges.add((note.id, linked_id, "links_to"))
+    return [{"source": s, "target": t, "relation": r} for s, t, r in sorted(edges)]
+
+
+def render_backlinks(hub_id: str, nodes: dict[str, Node], edges: list[Edge]) -> str:
+    linked = {e["target"] if e["source"] == hub_id else e["source"]
+              for e in edges if hub_id in (e["source"], e["target"])}
     lines = []
     for other in sorted(linked, key=lambda i: (nodes[i]["type"], nodes[i]["date"] or "", i)):
         n = nodes[other]
@@ -108,136 +254,57 @@ def render_backlinks(hid: str, nodes: dict, edge_list: list[dict]) -> str:
     return "## Linked notes\n\n" + ("\n".join(lines) if lines else "_No linked notes yet._")
 
 
-def wikilink_targets(body: str) -> list[str]:
-    out = []
-    for m in WIKILINK.finditer(body):
-        target = m.group(1).strip()
-        target = re.sub(r"\.md$", "", target)
-        out.append(target)
-    return out
+def replace_backlinks(text: str, block: str) -> str | None:
+    """Return `text` with a new backlink block, or None if the markers are missing."""
+    if BACKLINK_START not in text or BACKLINK_END not in text:
+        return None
+    before = text.split(BACKLINK_START)[0].rstrip("\n")
+    after = text.split(BACKLINK_END, 1)[1].lstrip("\n")
+    new_text = f"{before}\n\n{BACKLINK_START}\n{block}\n{BACKLINK_END}\n"
+    return new_text + "\n" + after if after.strip() else new_text
 
 
-def build() -> tuple[dict, dict[Path, str], list[str]]:
-    problems: list[str] = []
-    lessons = read_notes(LESSONS)
-    concepts = read_notes(CONCEPTS)
-    topics = read_notes(TOPICS)
+def build(root: Path = ROOT) -> BuildResult:
+    """Build the graph from the notes under `root`, without writing anything."""
+    problems: list[Problem] = []
+    lessons, concepts, topics = (read_notes(root, kind) for kind in NODE_TYPES)
+    hubs = concepts + topics
 
-    nodes: dict[str, dict] = {}
-    by_target: dict[str, str] = {}  # "topics/selling" or "selling" -> node id
+    nodes = {note.id: make_node(note, problems) for note in lessons + hubs}
+    by_target = index_targets(topics, concepts, lessons, problems)
+    edges = collect_edges(lessons, hubs, by_target, problems)
 
-    for path, fm, body in topics:
-        nid = f"topic:{path.stem}"
-        nodes[nid] = {"id": nid, "type": "topic", "label": fm.get("title", path.stem),
-                      "date": None, "path": f"topics/{path.name}", "content": body.strip()}
-        by_target[f"topics/{path.stem}"] = nid
-        by_target[path.stem] = nid
-    for path, fm, body in concepts:
-        nid = f"concept:{path.stem}"
-        nodes[nid] = {"id": nid, "type": "concept", "label": fm.get("title", path.stem),
-                      "date": None, "path": f"concepts/{path.name}", "content": body.strip()}
-        by_target[f"concepts/{path.stem}"] = nid
-        if path.stem in by_target:
-            problems.append(f"ambiguous bare wikilink name: {path.stem}")
-        else:
-            by_target[path.stem] = nid
-
-    edges: set[tuple[str, str, str]] = set()
-
-    for path, fm, body in lessons:
-        nid = f"lesson:{path.stem}"
-        m = DATE_PREFIX.match(path.stem)
-        date = str(fm.get("date") or (m.group(1) if m else "")) or None
-        if m and fm.get("date") and str(fm["date"]) != m.group(1):
-            problems.append(f"{path.name}: frontmatter date {fm['date']} != filename date {m.group(1)}")
-        nodes[nid] = {"id": nid, "type": "lesson", "label": fm.get("title", path.stem),
-                      "date": date, "path": f"lessons/{path.name}", "content": body.strip()}
-        by_target[f"lessons/{path.stem}"] = nid
-        by_target.setdefault(path.stem, nid)
-
-        topic = fm.get("topic")
-        if topic:
-            tid = by_target.get(f"topics/{slugify(str(topic))}")
-            if tid:
-                edges.add((nid, tid, "has_topic"))
-            else:
-                problems.append(f"{path.name}: unknown topic '{topic}' (add topics/{slugify(str(topic))}.md)")
-        else:
-            problems.append(f"{path.name}: missing 'topic' in frontmatter")
-
-        for c in fm.get("concepts", []) or []:
-            cid = by_target.get(f"concepts/{slugify(str(c))}")
-            if cid:
-                edges.add((nid, cid, "covers"))
-            else:
-                problems.append(f"{path.name}: unknown concept '{c}' (add concepts/{slugify(str(c))}.md)")
-
-        for r in fm.get("related", []) or []:
-            rid = by_target.get(f"lessons/{slugify(str(r))}")
-            if rid and rid != nid:
-                a, b = sorted((nid, rid))
-                edges.add((a, b, "related"))
-            elif not rid:
-                problems.append(f"{path.name}: unknown related lesson '{r}'")
-
-    # Wikilinks in every note body become edges (deduplicated against frontmatter edges).
-    all_notes = [(p, b) for p, _, b in lessons + concepts + topics]
-    for path, body in all_notes:
-        src = by_target.get(f"{path.parent.name}/{path.stem}")
-        for target in wikilink_targets(body):
-            dst = by_target.get(target) or by_target.get(target.split("/")[-1])
-            if not dst:
-                problems.append(f"{path.name}: broken wikilink [[{target}]]")
-                continue
-            if dst == src:
-                continue
-            pair_exists = any({s, d} == {src, dst} for s, d, _ in edges)
-            if not pair_exists:
-                edges.add((src, dst, "links_to"))
-
-    edge_list = [{"source": s, "target": t, "relation": r} for s, t, r in sorted(edges)]
-    node_list = sorted(nodes.values(), key=lambda n: (n["type"], n["date"] or "", n["id"]))
-    graph = {
-        "nodes": node_list,
-        "edges": edge_list,
-        "stats": {
-            "lessons": sum(n["type"] == "lesson" for n in node_list),
-            "concepts": sum(n["type"] == "concept" for n in node_list),
-            "topics": sum(n["type"] == "topic" for n in node_list),
-            "edges": len(edge_list),
-        },
-    }
-
-    # Backlinks for hub notes (concepts and topics).
     hub_updates: dict[Path, str] = {}
-    edge_list = graph["edges"]
-    for path, _, _ in concepts + topics:
-        hid = by_target[f"{path.parent.name}/{path.stem}"]
-        block = render_backlinks(hid, nodes, edge_list)
-        nodes[hid]["content"] = (nodes[hid]["content"] + "\n\n" + block).strip()
-        text = path.read_text(encoding="utf-8")
-        if BACKLINK_START in text and BACKLINK_END in text:
-            pre = text.split(BACKLINK_START)[0].rstrip("\n")
-            post = text.split(BACKLINK_END, 1)[1].lstrip("\n")
-            new_text = f"{pre}\n\n{BACKLINK_START}\n{block}\n{BACKLINK_END}\n"
-            if post.strip():
-                new_text += "\n" + post
-            if new_text != text:
-                hub_updates[path] = new_text
-        else:
-            problems.append(f"{path.name}: missing backlink markers")
+    for note in hubs:
+        block = render_backlinks(note.id, nodes, edges)
+        nodes[note.id]["content"] = f"{note.body}\n\n{block}".strip()
+        new_text = replace_backlinks(note.text, block)
+        if new_text is None:
+            problems.append(Problem(
+                f"{note.rel_path}: missing backlink markers (add {BACKLINK_START} and {BACKLINK_END})"))
+        elif new_text != note.text:
+            hub_updates[note.path] = new_text
 
-    return graph, hub_updates, problems
+    graph: Graph = {
+        "nodes": sorted(nodes.values(), key=lambda n: (n["type"], n["date"] or "", n["id"])),
+        "edges": edges,
+        "stats": {"lessons": len(lessons), "concepts": len(concepts), "topics": len(topics), "edges": len(edges)},
+    }
+    return BuildResult(graph, hub_updates, problems)
 
 
-def outputs(graph: dict) -> tuple[str, str]:
-    json_text = json.dumps(graph, indent=2, ensure_ascii=False) + "\n"
+# ---------- Output ----------
+
+def outputs(graph: Graph) -> tuple[str, str]:
+    """Return the text of graph/graph.json and graph/graph-data.js."""
+    data = json.dumps(graph, indent=2, ensure_ascii=False)
     js_text = ("// Generated by scripts/build_graph.py. Lets index.html load the graph via file://.\n"
-               "window.LEARNING_GRAPH = " + json.dumps(graph, indent=2, ensure_ascii=False) + ";\n")
-    return json_text, js_text
+               f"window.LEARNING_GRAPH = {data};\n")
+    return data + "\n", js_text
 
 
-def validate(graph: dict) -> list[str]:
+def validate(graph: Graph) -> list[str]:
+    """Check the structure of a built graph and return the errors found."""
     errors = []
     ids = [n["id"] for n in graph["nodes"]]
     if len(ids) != len(set(ids)):
@@ -246,7 +313,7 @@ def validate(graph: dict) -> list[str]:
         for key in ("id", "type", "label", "date"):
             if key not in n:
                 errors.append(f"node {n.get('id')} missing {key}")
-        if n["type"] not in ("lesson", "concept", "topic"):
+        if n["type"] not in NODE_TYPES:
             errors.append(f"node {n['id']} has bad type {n['type']}")
     idset = set(ids)
     for e in graph["edges"]:
@@ -261,37 +328,41 @@ def validate(graph: dict) -> list[str]:
     return errors
 
 
-def main() -> int:
-    check = "--check" in sys.argv
-    graph, hub_updates, problems = build()
-    errors = validate(graph) + [p for p in problems if "broken" in p or "unknown" in p or "missing" in p]
-    json_text, js_text = outputs(graph)
+def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
+    """Return 0 when all is well, 1 on errors, 2 when --check finds outdated files."""
+    check = "--check" in (sys.argv[1:] if argv is None else argv)
+    try:
+        graph, hub_updates, problems = build(root)
+    except ValueError as exc:
+        print(f"error: {exc}")
+        return 1
+    warnings = [p.message for p in problems if not p.is_error]
+    errors = validate(graph) + [p.message for p in problems if p.is_error]
 
-    drift = []
-    for target, text in ((GRAPH_JSON, json_text), (GRAPH_JS, js_text)):
-        if not target.exists() or target.read_text(encoding="utf-8") != text:
-            drift.append(str(target.relative_to(ROOT)))
-    drift += [str(p.relative_to(ROOT)) for p in hub_updates]
+    json_text, js_text = outputs(graph)
+    graph_files = {root / "graph" / "graph.json": json_text, root / "graph" / "graph-data.js": js_text}
+    outdated = {path: text for path, text in graph_files.items()
+                if not path.exists() or path.read_text(encoding="utf-8") != text}
+    outdated.update(hub_updates)
 
     if not check and not errors:
-        GRAPH_JSON.write_text(json_text, encoding="utf-8")
-        GRAPH_JS.write_text(js_text, encoding="utf-8")
-        for path, text in hub_updates.items():
+        for path, text in outdated.items():
+            path.parent.mkdir(exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
     s = graph["stats"]
     print(f"nodes: {len(graph['nodes'])} (lessons {s['lessons']}, concepts {s['concepts']}, topics {s['topics']}), edges: {s['edges']}")
-    for p in problems:
-        print(f"warning: {p}")
-    if check and drift:
-        print("out of date: " + ", ".join(drift))
+    for message in warnings:
+        print(f"warning: {message}")
+    if check and outdated:
+        print("out of date: " + ", ".join(str(path.relative_to(root)) for path in outdated))
     if errors:
+        for message in errors:
+            print(f"error: {message}")
         if not check:
             print("not written: fix the errors above and rerun")
-        for e in errors:
-            print(f"error: {e}")
         return 1
-    if check and drift:
+    if check and outdated:
         return 2
     print("ok")
     return 0
