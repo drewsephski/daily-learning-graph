@@ -1,6 +1,14 @@
 {
   "nodes": [
     {
+      "id": "concept:agent-checks",
+      "type": "concept",
+      "label": "Agent checks",
+      "date": null,
+      "path": "concepts/agent-checks.md",
+      "content": "# Agent checks\n\nPass/fail tests that look at what an agent actually produced (files, rows, messages) to confirm it followed its rules, instead of trusting the instructions or its own report.\n\n## Linked notes\n\n- 2026-12-09 - [[lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail|A rule in a prompt is not a guardrail]] (lesson)"
+    },
+    {
       "id": "concept:cold-outreach",
       "type": "concept",
       "label": "Cold outreach",
@@ -14,7 +22,7 @@
       "label": "Pipeline tracking",
       "date": null,
       "path": "concepts/pipeline-tracking.md",
-      "content": "# Pipeline tracking\n\nKeeping leads in one tracker and recording where each one came from, so you can see which sources actually turn into work.\n\n## Linked notes\n\n- 2026-12-08 - [[lessons/2026-12-08-sell-to-people-already-asking|Sell to people already asking]] (lesson)"
+      "content": "# Pipeline tracking\n\nKeeping leads in one tracker and recording where each one came from, so you can see which sources actually turn into work.\n\n## Linked notes\n\n- 2026-12-08 - [[lessons/2026-12-08-sell-to-people-already-asking|Sell to people already asking]] (lesson)\n- 2026-12-09 - [[lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail|A rule in a prompt is not a guardrail]] (lesson)"
     },
     {
       "id": "concept:warm-leads",
@@ -33,12 +41,20 @@
       "content": "# Sell to people already asking\n\n**Topic:** [[topics/selling|Selling]]\n**Concepts:** [[concepts/warm-leads|Warm leads]] · [[concepts/cold-outreach|Cold outreach]] · [[concepts/pipeline-tracking|Pipeline tracking]]\n\n## Idea\n\nA cold email has to create the need before it can win the work. A reply to a posted job, a past client or someone who opened your preview twice only has to win it. Spend your sales hours where the buyer has already shown interest.\n\n## Example\n\nImagine a freelancer choosing between sending cold emails to local businesses and responding to posted projects. A posted project gives them a concrete need to address in their proposal. Tracking replies and wins from each source helps them decide where to spend their time, instead of relying on an assumed conversion rate.\n\n## 10-minute exercise\n\nReview a lead tracker. Separate leads where the buyer reached out or posted the work from leads started through cold outreach. Pick one lead with a clear sign of interest and write its next step in one line.\n\n## Question\n\nWhat would a \"lead source\" column reveal about which outreach efforts turn into conversations?"
     },
     {
+      "id": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
+      "type": "lesson",
+      "label": "A rule in a prompt is not a guardrail",
+      "date": "2026-12-09",
+      "path": "lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail.md",
+      "content": "# A rule in a prompt is not a guardrail\n\n**Topic:** [[topics/ai-building|AI tools and building]]\n**Concepts:** [[concepts/agent-checks|Agent checks]] · [[concepts/pipeline-tracking|Pipeline tracking]]\n\n## Idea\n\nWriting \"never do X\" in an agent's instructions only states intent; models drift, and old instructions go stale. A rule becomes a guardrail when something checks the agent's real output and fails loudly when the rule breaks. Write the check at the same time as the rule.\n\n## Example\n\nImagine an assistant whose instructions say \"keep one tracker.\" Weeks later it has created a second spreadsheet, and nothing flagged it because the only safeguard was the sentence in its prompt. A small scheduled check that counts tracker-like spreadsheets would have caught the drift the same day.\n\n## 10-minute exercise\n\nPick one agent. List its three most important \"never\" rules. For each, write one pass/fail check against a real artifact, for example \"exactly one spreadsheet named like a tracker exists\" or \"no file was written outside its folder.\"\n\n## Question\n\nShould every agent spec require one written check per \"never\" rule before the agent is allowed to run on a schedule?"
+    },
+    {
       "id": "topic:ai-building",
       "type": "topic",
       "label": "AI tools and building",
       "date": null,
       "path": "topics/ai-building.md",
-      "content": "# AI tools and building\n\nLessons about AI tools and building things with them: agents, automation, and practical development skills.\n\n## Linked notes\n\n_No linked notes yet._"
+      "content": "# AI tools and building\n\nLessons about AI tools and building things with them: agents, automation, and practical development skills.\n\n## Linked notes\n\n- 2026-12-09 - [[lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail|A rule in a prompt is not a guardrail]] (lesson)"
     },
     {
       "id": "topic:gaps",
@@ -83,14 +99,34 @@
     },
     {
       "source": "lesson:2026-12-08-sell-to-people-already-asking",
+      "target": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
+      "relation": "related"
+    },
+    {
+      "source": "lesson:2026-12-08-sell-to-people-already-asking",
       "target": "topic:selling",
+      "relation": "has_topic"
+    },
+    {
+      "source": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
+      "target": "concept:agent-checks",
+      "relation": "covers"
+    },
+    {
+      "source": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
+      "target": "concept:pipeline-tracking",
+      "relation": "covers"
+    },
+    {
+      "source": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
+      "target": "topic:ai-building",
       "relation": "has_topic"
     }
   ],
   "stats": {
-    "lessons": 1,
-    "concepts": 3,
+    "lessons": 2,
+    "concepts": 4,
     "topics": 4,
-    "edges": 4
+    "edges": 8
   }
 }

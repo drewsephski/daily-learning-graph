@@ -9,5 +9,5 @@ Lessons about AI tools and building things with them: agents, automation, and pr
 <!-- backlinks:start -->
 ## Linked notes
 
-_No linked notes yet._
+- 2026-12-09 - [[lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail|A rule in a prompt is not a guardrail]] (lesson)
 <!-- backlinks:end -->
