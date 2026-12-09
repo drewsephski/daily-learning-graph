@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import tailwindcss from "@tailwindcss/vite"
@@ -26,14 +27,24 @@ function serveNotes(): Plugin {
   }
 }
 
-/** Browsers refuse module scripts on file://, so load the bundle as a plain deferred script. */
+/**
+ * Browsers refuse module scripts on file://, so load the bundle as a plain deferred script.
+ * File names stay fixed, so a content hash in the URL makes browsers pick up a rebuilt viewer.
+ */
 function classicScript(): Plugin {
   return {
     name: "classic-script",
     apply: "build",
     enforce: "post",
-    transformIndexHtml: (html) =>
-      html.replace(/<script type="module" crossorigin/g, "<script defer").replace(/<link rel="stylesheet" crossorigin/g, '<link rel="stylesheet"'),
+    transformIndexHtml: (html, { bundle = {} }) =>
+      html
+        .replace(/<script type="module" crossorigin/g, "<script defer")
+        .replace(/<link rel="stylesheet" crossorigin/g, '<link rel="stylesheet"')
+        .replace(/"\.\/(assets\/viewer\.(?:js|css))"/g, (_, file: string) => {
+          const output = bundle[file]
+          const hash = createHash("sha256").update(output.type === "chunk" ? output.code : output.source).digest("hex").slice(0, 8)
+          return `"./${file}?v=${hash}"`
+        }),
   }
 }
 

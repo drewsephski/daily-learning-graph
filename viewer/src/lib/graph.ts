@@ -23,11 +23,22 @@ export function formatDate(date: string) {
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })
 }
 
+/** The timestamp skips the browser cache, which would otherwise hide a newly added lesson. */
+function loadGraphScript() {
+  return new Promise<void>((resolve) => {
+    const script = document.createElement("script")
+    script.src = `graph/graph-data.js?t=${Date.now()}`
+    script.onload = script.onerror = () => resolve()
+    document.head.append(script)
+  })
+}
+
 /** graph-data.js works from file://; graph.json is the fallback. */
 export async function loadGraph() {
+  await loadGraphScript()
   let raw = window.LEARNING_GRAPH
   if (!raw) {
-    const res = await fetch("graph/graph.json")
+    const res = await fetch("graph/graph.json", { cache: "no-cache" })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     raw = (await res.json()) as RawGraph
   }

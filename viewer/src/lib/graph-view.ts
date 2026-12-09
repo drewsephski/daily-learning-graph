@@ -6,8 +6,8 @@ const SHAPES = { lesson: "dot", concept: "diamond", topic: "hexagon" } as const
 const RELATION_NAMES: Record<string, string> = { has_topic: "topic", covers: "covers", related: "related", links_to: "links to" }
 const FONT = "Hanken Grotesk Variable"
 const GRID = 32
-/** Space kept clear around framed notes; the top is where the toolbar floats. */
-const INSET = { top: 76, right: 32, bottom: 32, left: 32 }
+/** Space kept clear around framed notes: the toolbar floats at the top, the zoom buttons on the right. */
+const INSET = { top: 76, right: 64, bottom: 32, left: 32 }
 
 /** A note's position, with the edges of its shape and label relative to that position. */
 type Box = { id: string; x: number; y: number; left: number; right: number; top: number; bottom: number }
