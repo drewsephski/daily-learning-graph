@@ -30,7 +30,7 @@
       "label": "Sell to people already asking",
       "date": "2026-12-08",
       "path": "lessons/2026-12-08-sell-to-people-already-asking.md",
-      "content": "# Sell to people already asking\n\n**Topic:** [[topics/selling|Selling]]\n**Concepts:** [[concepts/warm-leads|Warm leads]] · [[concepts/cold-outreach|Cold outreach]] · [[concepts/pipeline-tracking|Pipeline tracking]]\n\n## Idea\n\nA cold email has to create the need before it can win the work. A reply to a posted job, a past client or someone who opened your preview twice only has to win it. Spend your sales hours where the buyer has already shown interest.\n\n## From your work\n\nYour Dec 8 income plan counts about 170 cold emails to local businesses since September, for the AI receptionist and LocalRedraft, with no positive reply on record. At your proposed $1,500 sprint price, the plan assumes about 1 win per 40 targeted proposals to posted jobs. That's a guess, not a measured rate, but it's a path the cold emails haven't shown.\n\n## 10-minute exercise\n\nOpen the Revenue Pipeline (Drew) sheet. Count the rows where the buyer reached out or posted the work, then the rows you started cold. Pick the warmest row and write its next step in one line.\n\n## Question\n\nShould the sheet get a \"warm or cold\" column, so every bot can see which leads came to you first?"
+      "content": "# Sell to people already asking\n\n**Topic:** [[topics/selling|Selling]]\n**Concepts:** [[concepts/warm-leads|Warm leads]] · [[concepts/cold-outreach|Cold outreach]] · [[concepts/pipeline-tracking|Pipeline tracking]]\n\n## Idea\n\nA cold email has to create the need before it can win the work. A reply to a posted job, a past client or someone who opened your preview twice only has to win it. Spend your sales hours where the buyer has already shown interest.\n\n## Example\n\nImagine a freelancer choosing between sending cold emails to local businesses and responding to posted projects. A posted project gives them a concrete need to address in their proposal. Tracking replies and wins from each source helps them decide where to spend their time, instead of relying on an assumed conversion rate.\n\n## 10-minute exercise\n\nReview a lead tracker. Separate leads where the buyer reached out or posted the work from leads started through cold outreach. Pick one lead with a clear sign of interest and write its next step in one line.\n\n## Question\n\nWhat would a \"lead source\" column reveal about which outreach efforts turn into conversations?"
     },
     {
       "id": "topic:ai-building",
@@ -38,7 +38,7 @@
       "label": "AI tools and building",
       "date": null,
       "path": "topics/ai-building.md",
-      "content": "# AI tools and building\n\nLessons about AI tools and building things with them: agents, automation, and the dev skills Drew uses.\n\n## Linked notes\n\n_No linked notes yet._"
+      "content": "# AI tools and building\n\nLessons about AI tools and building things with them: agents, automation, and practical development skills.\n\n## Linked notes\n\n_No linked notes yet._"
     },
     {
       "id": "topic:gaps",

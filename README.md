@@ -1,6 +1,6 @@
 # Daily Learning Graph
 
-A public knowledge graph of the short lessons I get from **Teacher**, a daily-lesson assistant that posts one lesson every day at 12:00 PM Central. Each lesson becomes a node linked to its topic and to the concepts it covers, so over time the notes build into a map of what I'm learning about selling, building with AI, spotting gaps, and staying focused.
+A public knowledge graph of the short lessons I get from **Teacher**, a daily-lesson assistant that posts one lesson every day at 12:00 PM Central. Each lesson becomes a node linked to its topic and to the concepts it covers, so over time the notes build into a map of lessons about selling, building with AI, spotting gaps, and staying focused.
 
 ## How it's organized
 
@@ -26,7 +26,7 @@ daily-learning-graph/
 
 | Type | What it is | Where |
 |---|---|---|
-| `lesson` | One daily lesson: idea, real-work example, 10-minute exercise, question | `lessons/` |
+| `lesson` | One daily lesson: idea, practical example, 10-minute exercise, question | `lessons/` |
 | `concept` | An idea that recurs across lessons | `concepts/` |
 | `topic` | One of the four rotating lesson topics | `topics/` |
 
@@ -74,4 +74,4 @@ Commit the rebuilt `index.html` and `assets/` with the source, and don't edit th
 
 ## Publishing
 
-Lessons are published as written, including the real numbers, prices and examples from each lesson. Secrets, credentials, email addresses and phone numbers are never included.
+Lessons use general examples suitable for a public audience. Personal plans, private project names, financial details, and individual performance records are left out. Hypothetical scenarios are labeled clearly. Secrets, credentials, email addresses and phone numbers are never included.

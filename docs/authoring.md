@@ -37,9 +37,9 @@ related: []               # filenames of related lessons without .md, optional
 
 2-3 sentences.
 
-## From your work
+## Example
 
-One concrete example from real work.
+One concrete, general example. Clearly label hypothetical scenarios and avoid personal records or identifying details.
 
 ## 10-minute exercise
 
@@ -75,4 +75,4 @@ The four rotating topics each have a hub note in `topics/`:
 
 ## Publishing
 
-Lessons are published as written, including the real numbers, prices and examples from the lesson. Never include secrets, credentials, email addresses, phone numbers, or anything from evaluation systems.
+Write lessons for a general audience. Replace personal plans, private project names, financial details, performance records, and named trackers with general examples. Label hypothetical scenarios clearly; do not present invented results as facts. Never include secrets, credentials, email addresses, phone numbers, or anything from evaluation systems.
