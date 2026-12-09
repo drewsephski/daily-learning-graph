@@ -20,12 +20,12 @@ A cold email has to create the need before it can win the work. A reply to a pos
 
 ## From your work
 
-Your Dec 8 income plan counts about 170 cold emails to local businesses since September, for the AI receptionist and LocalRedraft, with no positive reply on record. At your proposed $1,500 sprint price, the plan assumes about 1 win per 40 targeted proposals to posted jobs. That's a guess, not a measured rate, but it's a path the cold emails haven't shown.
+A large batch of cold emails to local businesses for an AI service got no positive replies, while posted jobs only need a small win rate at a fixed sprint price to pay off.
 
 ## 10-minute exercise
 
-Open the Revenue Pipeline (Drew) sheet. Count the rows where the buyer reached out or posted the work, then the rows you started cold. Pick the warmest row and write its next step in one line.
+Open your pipeline tracker. Count the rows where the buyer reached out or posted the work, then the rows you started cold. Pick the warmest row and write its next step in one line.
 
 ## Question
 
-Should the sheet get a "warm or cold" column, so every bot can see which leads came to you first?
+Should the tracker get a "warm or cold" column, so every bot can see which leads came to you first?

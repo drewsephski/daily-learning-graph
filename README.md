@@ -59,4 +59,4 @@ The build script uses only the Python standard library. It validates that every 
 
 ## Publishing
 
-Lessons are published as written, including the real numbers, prices and examples from each lesson. Secrets, credentials, email addresses and phone numbers are never included.
+Public notes teach the general idea with an illustrative example. Leave out personal numbers, income, prices, project, client or company names, and references to private files. Never include secrets, credentials, contact information (email addresses, phone numbers), or evaluation-system content.

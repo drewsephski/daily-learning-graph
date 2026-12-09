@@ -39,7 +39,7 @@ related: []               # filenames of related lessons without .md, optional
 
 ## From your work
 
-One concrete example from real work.
+One concrete, illustrative example of the idea (generalized, see Publishing).
 
 ## 10-minute exercise
 
@@ -75,4 +75,4 @@ The four rotating topics each have a hub note in `topics/`:
 
 ## Publishing
 
-Lessons are published as written, including the real numbers, prices and examples from the lesson. Never include secrets, credentials, email addresses, phone numbers, or anything from evaluation systems.
+Public notes teach the general idea with an illustrative example. Leave out personal numbers, income, prices, project, client or company names, and references to private files. Never include secrets, credentials, contact information (email addresses, phone numbers), or evaluation-system content.
