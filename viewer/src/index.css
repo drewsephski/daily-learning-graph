@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* One typeface for everything, including the labels drawn on the graph canvas. */
+@font-face {
+  font-family: "Hanken Grotesk Variable"; font-style: normal; font-weight: 100 900; font-display: block;
+  src: url("@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Hanken Grotesk Variable"; font-style: italic; font-weight: 100 900; font-display: swap;
+  src: url("@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-italic.woff2") format("woff2");
+}
+
+/* Light: a whiteboard with marker colors. Dark: a slate-green chalkboard with chalk colors.
+   --lesson / --concept / --topic / --edge* / --grid are also read by the canvas, so keep them as hex. */
+:root {
+  --background: #eef1f0; --foreground: #16211e;
+  --card: #ffffff; --card-foreground: #16211e;
+  --popover: #ffffff; --popover-foreground: #16211e;
+  --primary: #16211e; --primary-foreground: #f6f8f7;
+  --secondary: #e7ebe9; --secondary-foreground: #16211e;
+  --muted: #e9edeb; --muted-foreground: #51605a;
+  --accent: #e9edeb; --accent-foreground: #16211e;
+  --destructive: #b3261e;
+  --border: #d3dad7; --input: #c3ccc8; --ring: #1f5fd0;
+  --lesson: #1f5fd0; --concept: #0a7a51; --topic: #a96300;
+  --edge: #a3b0ab; --edge-strong: #43514c; --grid: #cfd7d3;
+  --radius: 0.625rem;
+  color-scheme: light;
+}
+.dark {
+  --background: #17211f; --foreground: #eef2ec;
+  --card: #1e2a27; --card-foreground: #eef2ec;
+  --popover: #25332f; --popover-foreground: #eef2ec;
+  --primary: #eef2ec; --primary-foreground: #17211f;
+  --secondary: #2a3935; --secondary-foreground: #eef2ec;
+  --muted: #2a3935; --muted-foreground: #abbab3;
+  --accent: #2f403b; --accent-foreground: #eef2ec;
+  --destructive: #ff9c8f;
+  --border: #33443f; --input: #41554f; --ring: #8fc1ff;
+  --lesson: #8fc1ff; --concept: #7fe0b0; --topic: #f7d070;
+  --edge: #566c65; --edge-strong: #cbd7d0; --grid: #2f403b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background); --color-foreground: var(--foreground);
+  --color-card: var(--card); --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover); --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary); --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary); --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted); --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent); --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border); --color-input: var(--input); --color-ring: var(--ring);
+  --color-lesson: var(--lesson); --color-concept: var(--concept); --color-topic: var(--topic);
+  --color-edge-strong: var(--edge-strong);
+  --radius-sm: calc(var(--radius) * 0.6); --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius); --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html, body, #root { height: 100%; }
+  body { @apply overflow-hidden bg-background font-sans text-foreground antialiased; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+}
+
+/* Note text */
+.prose-note { font-size: 1rem; line-height: 1.6; }
+.prose-note > * + * { margin-top: 0.75rem; }
+.prose-note :is(h3, h4, h5, h6) { font-weight: 650; margin-top: 1.25rem; }
+.prose-note :is(ul, ol) { padding-left: 1.25rem; }
+.prose-note ul { list-style: disc; } .prose-note ol { list-style: decimal; }
+.prose-note li + li { margin-top: 0.25rem; }
+.prose-note strong { font-weight: 650; }
+.prose-note code { @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]; }
+.prose-note pre { @apply overflow-x-auto rounded-lg bg-muted p-3; }
+.prose-note pre code { @apply bg-transparent p-0; }
+.prose-note blockquote { @apply border-l-2 border-input pl-3 text-muted-foreground; }
+.prose-note a:not(.wikilink) { @apply text-lesson underline underline-offset-4; }
+.wikilink {
+  font-weight: 600; text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px;
+  text-underline-offset: 3px; border-radius: 3px; transition: background-color 0.15s;
+}
+.wikilink:hover { background: color-mix(in srgb, var(--link) 18%, transparent); }
+
+/* vis-network's own tooltip (relation names on links) */
+div.vis-tooltip {
+  position: absolute; pointer-events: none; z-index: 20; visibility: hidden; white-space: nowrap;
+  font: 500 12px/1.4 var(--font-sans); color: var(--primary-foreground); background: var(--primary);
+  border-radius: 6px; padding: 4px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

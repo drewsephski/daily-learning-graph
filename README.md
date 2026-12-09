@@ -16,7 +16,9 @@ daily-learning-graph/
 │   └── build_graph.py    Regenerates the graph and hub backlinks (Python stdlib only)
 ├── docs/
 │   └── authoring.md      How a new lesson is added
-├── index.html            Interactive graph viewer
+├── viewer/               Viewer source: React, Tailwind and shadcn/ui
+├── index.html            Interactive graph viewer (built from viewer/)
+├── assets/               The viewer's built script and styles
 └── README.md
 ```
 
@@ -41,7 +43,7 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-The viewer draws a force-directed graph with [vis-network](https://visjs.github.io/vis-network/docs/network/) loaded from a CDN, so it needs an internet connection for that library. Nodes are colored and shaped by type (blue circles = lessons, green diamonds = concepts, amber hexagons = topics). Click a node to read its note and see its connections, click a link in the side panel to jump to that note, or type in the search box and press Enter.
+The viewer draws a force-directed graph with [vis-network](https://visjs.github.io/vis-network/docs/network/). The library and font are bundled, so it works offline. Nodes are colored and shaped by type (blue circles = lessons, green diamonds = concepts, amber hexagons = topics), and dashed outlines mark notes with no lessons yet. Click a node to read its note and see its connections, click a link in the side panel to jump to that note, or press `/` to search. The bar above the graph is both legend and filters: click a type to hide or show it, or pick one topic.
 
 **In Obsidian:** open this repository's folder as a vault (*Open folder as vault*). Every note uses standard Obsidian `[[wikilinks]]`, and the hub notes in `concepts/` and `topics/` list their linked lessons under "Linked notes". Obsidian's built-in Graph view shows the same network.
 
@@ -56,6 +58,19 @@ python3 scripts/build_graph.py --check
 ```
 
 The build script uses only the Python standard library. It validates that every lesson has a known topic, that referenced concepts exist, and that every wikilink resolves. Full details are in [docs/authoring.md](docs/authoring.md).
+
+## Change the viewer
+
+Adding lessons never needs this. To change how the viewer looks or works, edit `viewer/src/` (needs Node and pnpm):
+
+```bash
+cd viewer
+pnpm install
+pnpm dev     # live preview
+pnpm build   # writes index.html and assets/ in the repository root
+```
+
+Commit the rebuilt `index.html` and `assets/` with the source, and don't edit them by hand.
 
 ## Publishing
 
