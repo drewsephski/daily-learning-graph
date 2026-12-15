@@ -9,5 +9,5 @@ Lessons about weak spots: mistakes, repeated questions, and patterns worth fixin
 <!-- backlinks:start -->
 ## Linked notes
 
-_No linked notes yet._
+- 2026-12-15 - [[lessons/2026-12-15-a-successful-run-can-still-produce-nothing|A successful run can still produce nothing]] (lesson)
 <!-- backlinks:end -->

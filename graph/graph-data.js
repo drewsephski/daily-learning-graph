@@ -7,7 +7,7 @@ window.LEARNING_GRAPH = {
       "label": "Agent checks",
       "date": null,
       "path": "concepts/agent-checks.md",
-      "content": "# Agent checks\n\nPass/fail tests that look at what an agent actually produced (files, rows, messages) to confirm it followed its rules, instead of trusting the instructions or its own report.\n\n## Linked notes\n\n- 2026-12-09 - [[lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail|A rule in a prompt is not a guardrail]] (lesson)"
+      "content": "# Agent checks\n\nPass/fail tests that look at what an agent actually produced (files, rows, messages) to confirm it followed its rules, instead of trusting the instructions or its own report.\n\n## Linked notes\n\n- 2026-12-09 - [[lessons/2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail|A rule in a prompt is not a guardrail]] (lesson)\n- 2026-12-15 - [[lessons/2026-12-15-a-successful-run-can-still-produce-nothing|A successful run can still produce nothing]] (lesson)"
     },
     {
       "id": "concept:cold-outreach",
@@ -16,6 +16,14 @@ window.LEARNING_GRAPH = {
       "date": null,
       "path": "concepts/cold-outreach.md",
       "content": "# Cold outreach\n\nContacting people who haven't asked for anything, such as cold emails to local businesses. It has to create the need and win the work in the same message.\n\n## Linked notes\n\n- 2026-12-08 - [[lessons/2026-12-08-sell-to-people-already-asking|Sell to people already asking]] (lesson)"
+    },
+    {
+      "id": "concept:output-heartbeats",
+      "type": "concept",
+      "label": "Output heartbeats",
+      "date": null,
+      "path": "concepts/output-heartbeats.md",
+      "content": "# Output heartbeats\n\nA dated artifact a scheduled job must leave on every run, such as a log row, commit or file. Its absence is the failure signal, so silent no-op runs get caught even when the scheduler reports success.\n\n## Linked notes\n\n- 2026-12-15 - [[lessons/2026-12-15-a-successful-run-can-still-produce-nothing|A successful run can still produce nothing]] (lesson)"
     },
     {
       "id": "concept:pipeline-tracking",
@@ -50,6 +58,14 @@ window.LEARNING_GRAPH = {
       "content": "# A rule in a prompt is not a guardrail\n\n**Topic:** [[topics/ai-building|AI tools and building]]\n**Concepts:** [[concepts/agent-checks|Agent checks]] · [[concepts/pipeline-tracking|Pipeline tracking]]\n\n## Idea\n\nWriting \"never do X\" in an agent's instructions only states intent; models drift, and old instructions go stale. A rule becomes a guardrail when something checks the agent's real output and fails loudly when the rule breaks. Write the check at the same time as the rule.\n\n## Example\n\nImagine an assistant whose instructions say \"keep one tracker.\" Weeks later it has created a second spreadsheet, and nothing flagged it because the only safeguard was the sentence in its prompt. A small scheduled check that counts tracker-like spreadsheets would have caught the drift the same day.\n\n## 10-minute exercise\n\nPick one agent. List its three most important \"never\" rules. For each, write one pass/fail check against a real artifact, for example \"exactly one spreadsheet named like a tracker exists\" or \"no file was written outside its folder.\"\n\n## Question\n\nShould every agent spec require one written check per \"never\" rule before the agent is allowed to run on a schedule?"
     },
     {
+      "id": "lesson:2026-12-15-a-successful-run-can-still-produce-nothing",
+      "type": "lesson",
+      "label": "A successful run can still produce nothing",
+      "date": "2026-12-15",
+      "path": "lessons/2026-12-15-a-successful-run-can-still-produce-nothing.md",
+      "content": "# A successful run can still produce nothing\n\n**Topic:** [[topics/gaps|Gaps]]\n**Concepts:** [[concepts/output-heartbeats|Output heartbeats]] · [[concepts/agent-checks|Agent checks]]\n\n## Idea\n\nA scheduler's \"succeeded\" status only proves a job started, not that it produced anything. The real proof is a dated artifact the job must leave on every run. If that artifact is missing, treat the run as failed, whatever the status says.\n\n## Example\n\nHypothetical: a daily automation is supposed to append one row to a log and commit one note. Its run history shows a green check every day, but the log stops growing after day two and the commits stop too. Nobody notices for most of a week, because everyone was watching run status instead of the output.\n\n## 10-minute exercise\n\nList every scheduled job you run. Next to each, write the one artifact it must leave per run (a log row, a spreadsheet row, a draft, a commit). Then check whether that artifact exists for each of the last three days and circle any gap.\n\n## Question\n\nShould every scheduled job be required to name its proof artifact, with a daily summary that flags any day it's missing?"
+    },
+    {
       "id": "topic:ai-building",
       "type": "topic",
       "label": "AI tools and building",
@@ -63,7 +79,7 @@ window.LEARNING_GRAPH = {
       "label": "Gaps",
       "date": null,
       "path": "topics/gaps.md",
-      "content": "# Gaps\n\nLessons about weak spots: mistakes, repeated questions, and patterns worth fixing.\n\n## Linked notes\n\n_No linked notes yet._"
+      "content": "# Gaps\n\nLessons about weak spots: mistakes, repeated questions, and patterns worth fixing.\n\n## Linked notes\n\n- 2026-12-15 - [[lessons/2026-12-15-a-successful-run-can-still-produce-nothing|A successful run can still produce nothing]] (lesson)"
     },
     {
       "id": "topic:mindset",
@@ -120,14 +136,34 @@ window.LEARNING_GRAPH = {
     },
     {
       "source": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
+      "target": "lesson:2026-12-15-a-successful-run-can-still-produce-nothing",
+      "relation": "related"
+    },
+    {
+      "source": "lesson:2026-12-09-a-rule-in-a-prompt-is-not-a-guardrail",
       "target": "topic:ai-building",
+      "relation": "has_topic"
+    },
+    {
+      "source": "lesson:2026-12-15-a-successful-run-can-still-produce-nothing",
+      "target": "concept:agent-checks",
+      "relation": "covers"
+    },
+    {
+      "source": "lesson:2026-12-15-a-successful-run-can-still-produce-nothing",
+      "target": "concept:output-heartbeats",
+      "relation": "covers"
+    },
+    {
+      "source": "lesson:2026-12-15-a-successful-run-can-still-produce-nothing",
+      "target": "topic:gaps",
       "relation": "has_topic"
     }
   ],
   "stats": {
-    "lessons": 2,
-    "concepts": 4,
+    "lessons": 3,
+    "concepts": 5,
     "topics": 4,
-    "edges": 8
+    "edges": 12
   }
 };
